@@ -1,0 +1,48 @@
+# =============================================================================
+# KROKOS — production overlay: automatic HTTPS with Caddy.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d --build
+#
+# Requires in .env: SITE_DOMAIN, ACME_EMAIL, PUBLIC_SITE_URL=https://<SITE_DOMAIN>,
+# COOKIE_SECURE=true. See README → "VPS / sunucu yayını".
+# =============================================================================
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN is not set (e.g. krokos.com.tr)}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is not set (Let's Encrypt account e-mail)}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp' # HTTP/3
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates — keep this volume
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+  web:
+    # Only Caddy talks to Nginx: no port on the host.
+    ports: !reset []
+    volumes:
+      - ./deploy/caddy/real-ip.conf:/etc/nginx/krokos.d/real-ip.conf:ro
+
+  api:
+    environment:
+      COOKIE_SECURE: 'true'
+
+volumes:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,10 @@
+# Keep LF line endings in the repo regardless of OS (Windows dev machines included),
+# so shell scripts and Docker builds behave identically everywhere.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.woff2 binary
+*.ico binary

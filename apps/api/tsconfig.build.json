@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "sourceMap": true,
+    // Production builds consume the compiled @krokos/shared (dist), not its
+    // TypeScript sources, so the "@krokos/source" export condition is dropped.
+    "customConditions": []
+  },
+  "include": ["src"]
+}

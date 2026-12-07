@@ -1,0 +1,45 @@
+{
+  "name": "@krokos/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KROKOS web app — Vite, React 19, Tailwind CSS v4, TanStack Query, i18next",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fontsource/eb-garamond": "^5.2.6",
+    "@fontsource/manrope": "^5.2.6",
+    "@krokos/shared": "workspace:*",
+    "@tanstack/react-query": "^5.87.4",
+    "i18next": "^25.5.2",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-i18next": "^15.7.3",
+    "react-router": "^7.9.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.13",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "catalog:",
+    "@types/react": "^19.1.13",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.1.13",
+    "typescript": "catalog:",
+    "vite": "^7.1.5",
+    "vitest": "catalog:"
+  }
+}

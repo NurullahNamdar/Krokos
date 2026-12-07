@@ -1,0 +1,33 @@
+{
+  "name": "@krokos/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zod schemas, DTOs, enums and pure domain rules shared by the KROKOS web app and API",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@krokos/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "pnpm run clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

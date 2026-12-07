@@ -1,0 +1,144 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+/*
+ * KROKOS design tokens.
+ *
+ * The palette comes from the Akrotiri "Saffron Gatherers" frescoes rather than
+ * the blue-and-white postcard: lime-plaster walls, saffron yellow, the fresco's
+ * red-ochre, volcanic ash and pumice, with the Aegean used sparingly as an accent.
+ * Components only use the semantic names below; the two themes swap the values.
+ */
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --font-display: 'EB Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: var(--k-canvas);
+  --color-surface: var(--k-surface);
+  --color-raised: var(--k-raised);
+  --color-ink: var(--k-ink);
+  --color-muted: var(--k-muted);
+  --color-line: var(--k-line);
+  --color-saffron: var(--k-saffron);
+  --color-saffron-ink: var(--k-saffron-ink);
+  --color-on-saffron: var(--k-on-saffron);
+  --color-fresco: var(--k-fresco);
+  --color-aegean: var(--k-aegean);
+  --color-success: var(--k-success);
+  --color-danger: var(--k-danger);
+  --color-focus: var(--k-focus);
+}
+
+@theme {
+  --breakpoint-xs: 24rem;
+  --tracking-eyebrow: 0.22em;
+  --animate-fade-up: fade-up 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+:root {
+  color-scheme: light;
+  --k-canvas: #f6f1e7; /* lime plaster */
+  --k-surface: #fbf8f1;
+  --k-raised: #efe7d8;
+  --k-ink: #1f1b16; /* volcanic basalt */
+  --k-muted: #645b51;
+  --k-line: #ddd2c1;
+  --k-saffron: #c8892b;
+  --k-saffron-ink: #855510; /* saffron dark enough for text (AA on canvas) */
+  --k-on-saffron: #1f1b16;
+  --k-fresco: #a8432a; /* fresco red-ochre */
+  --k-aegean: #1f4e6b;
+  --k-success: #2f6b3f;
+  --k-danger: #a3261b;
+  --k-focus: #1f4e6b;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --k-canvas: #14110e; /* volcanic night */
+  --k-surface: #1c1814;
+  --k-raised: #26211b;
+  --k-ink: #efe7da;
+  --k-muted: #b0a493;
+  --k-line: #3a332b;
+  --k-saffron: #e0a548;
+  --k-saffron-ink: #ebbb69;
+  --k-on-saffron: #1a150f;
+  --k-fresco: #e07a58;
+  --k-aegean: #8dbad6;
+  --k-success: #7fc391;
+  --k-danger: #f08a7e;
+  --k-focus: #ebbb69;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance font-normal tracking-tight;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-saffron) 35%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply tracking-eyebrow text-saffron-ink text-xs font-semibold uppercase;
+  }
+
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .rule {
+    @apply bg-line h-px w-full;
+  }
+}

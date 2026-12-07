@@ -1,0 +1,21 @@
+# KROKOS — HTTPS in front of the stack (docker-compose.caddy.yml).
+#
+# Caddy obtains and renews Let's Encrypt certificates automatically. DNS for
+# SITE_DOMAIN must already point at this server, and ports 80 and 443 must be
+# open, before the first start.
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_DOMAIN} {
+	# Nginx (the web container) already compresses, caches and sets the
+	# security headers; Caddy only terminates TLS. It sends X-Forwarded-For
+	# with the visitor's address and X-Forwarded-Proto: https, which Nginx
+	# uses for the real client IP and for HSTS.
+	reverse_proxy web:80
+}
+
+# Redirect the www variant (remove the block if you do not use it).
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

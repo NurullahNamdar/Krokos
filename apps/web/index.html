@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14110e" media="(prefers-color-scheme: dark)" />
+    <title>KROKOS — Santorini & Aegean Modern Kitchen</title>
+    <meta
+      name="description"
+      content="KROKOS (Κρόκος): Akrotiri'nin safran toplayıcılarından ilham alan çağdaş Yunan ve Ege mutfağı. Menü, rezervasyon ve gel-al sipariş."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!--
+      Runs before first paint to apply the saved/system theme and language, so
+      there is no light→dark flash (FOUC). External file: the CSP forbids inline scripts.
+    -->
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <noscript>KROKOS requires JavaScript. · KROKOS için JavaScript gereklidir.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

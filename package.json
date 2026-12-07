@@ -1,0 +1,45 @@
+{
+  "name": "krokos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KROKOS (Κρόκος) — Santorini & Aegean Modern Kitchen",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @krokos/api --filter @krokos/web run dev",
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "test:integration": "pnpm --filter @krokos/api test:integration",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "db:generate": "pnpm --filter @krokos/api db:generate",
+    "db:migrate": "pnpm --filter @krokos/api db:migrate",
+    "db:deploy": "pnpm --filter @krokos/api db:deploy",
+    "db:seed": "pnpm --filter @krokos/api db:seed",
+    "db:studio": "pnpm --filter @krokos/api db:studio",
+    "infra:up": "docker compose up -d postgres redis",
+    "infra:down": "docker compose stop postgres redis",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.34.0",
+    "eslint": "^9.34.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.3.0",
+    "prettier": "^3.6.2",
+    "prettier-plugin-tailwindcss": "^0.6.14",
+    "typescript": "catalog:",
+    "typescript-eslint": "^8.41.0"
+  }
+}

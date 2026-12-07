@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Emitted JS runs directly on Node (API runtime), so relative imports
+    // must carry explicit ".js" extensions — NodeNext enforces that.
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": [],
+    "noEmit": true
+  },
+  "include": ["src", "vitest.config.ts"]
+}

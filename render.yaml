@@ -1,0 +1,48 @@
+# =============================================================================
+# KROKOS API on Render (free plan) — Blueprint
+#
+#   Render Dashboard → New → Blueprint → this repository.
+#
+# The free plan has no pre-deploy step, so the container applies pending
+# migrations itself before starting (RUN_MIGRATIONS_ON_START). Redis is
+# optional: without REDIS_URL the API runs in graceful-degradation mode
+# (menu straight from PostgreSQL, per-instance rate limits).
+# See README → "Ücretsiz bulut yayını".
+# =============================================================================
+services:
+  - type: web
+    name: krokos-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: checksPass # deploy only after CI is green
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: RUN_MIGRATIONS_ON_START
+        value: 'true'
+      - key: LOG_LEVEL
+        value: info
+      # Neon / Supabase connection strings (see README).
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      # Leave empty for graceful degradation, or paste a rediss:// URL (e.g. Upstash).
+      - key: REDIS_URL
+        sync: false
+      # The site's public origin, e.g. https://krokos.vercel.app (several: comma-separated).
+      - key: CORS_ORIGINS
+        sync: false
+      # Visitor → Vercel / Cloudflare → Render proxy → API.
+      - key: TRUST_PROXY_HOPS
+        value: '2'
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: API_DOCS_ENABLED
+        value: 'true'

@@ -1,0 +1,20 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Single source of truth for versions shared by several workspace packages.
+# Workspace packages reference these with "catalog:" so zod, TypeScript and
+# Vitest can never drift apart between web, api and shared.
+catalog:
+  '@types/node': ^22.18.0
+  typescript: ~5.9.2
+  vitest: ^3.2.4
+  zod: ^4.1.5
+
+# pnpm 10 does not run dependency install scripts unless they are listed here.
+# Only packages that genuinely need a post-install build step are allowed.
+onlyBuiltDependencies:
+  - '@prisma/client'
+  - '@prisma/engines'
+  - esbuild
+  - prisma

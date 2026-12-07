@@ -1,0 +1,190 @@
+# =============================================================================
+# KROKOS — continuous integration
+#
+#   quality      format · lint · typecheck · unit and component tests
+#   integration  API against real PostgreSQL 16 + Redis 7: migrations, schema
+#                drift, integration tests, seed
+#   build        production build of every package (web bundle uploaded)
+#   docker       both images + the full stack behind Nginx, smoke-tested
+#
+# Render's Blueprint deploys with `autoDeployTrigger: checksPass`, so a red run
+# never reaches production.
+# =============================================================================
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+  FORCE_COLOR: 1
+
+jobs:
+  quality:
+    name: Format · lint · typecheck · unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version from package.json "packageManager"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma Client (types for the API)
+        run: pnpm db:generate
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - name: Unit and component tests (shared, API, web)
+        run: pnpm test
+
+  integration:
+    name: API integration (PostgreSQL 16 + Redis 7)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: krokos
+          POSTGRES_PASSWORD: krokos
+          POSTGRES_DB: krokos_test
+          TZ: UTC
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U krokos -d krokos_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      # The name must contain "test": the suite truncates every table.
+      DATABASE_URL: postgresql://krokos:krokos@localhost:5432/krokos_test?schema=public
+      DIRECT_URL: postgresql://krokos:krokos@localhost:5432/krokos_test?schema=public
+      SHADOW_DATABASE_URL: postgresql://krokos:krokos@localhost:5432/krokos_shadow
+      REDIS_URL: redis://localhost:6379/1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - name: Apply migrations
+        run: pnpm --filter @krokos/api exec prisma migrate deploy
+      - name: Migrations match schema.prisma (no drift)
+        run: |
+          PGPASSWORD=krokos psql -h localhost -U krokos -d krokos_test -c 'CREATE DATABASE krokos_shadow'
+          pnpm --filter @krokos/api exec prisma migrate diff \
+            --from-migrations prisma/migrations \
+            --to-schema-datamodel prisma/schema.prisma \
+            --shadow-database-url "$SHADOW_DATABASE_URL" \
+            --exit-code
+      - name: Integration tests (Supertest against the real app)
+        run: pnpm test:integration
+      - name: Seed runs on a migrated database (and twice, idempotently)
+        env:
+          ADMIN_SEED_EMAIL: admin@krokos.ci
+          ADMIN_SEED_PASSWORD: ci-only-password-123
+          ADMIN_SEED_NAME: CI Admin
+        run: |
+          pnpm --filter @krokos/api exec tsx --conditions=@krokos/source prisma/seed.ts
+          pnpm --filter @krokos/api exec tsx --conditions=@krokos/source prisma/seed.ts
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm build
+      - name: Bundle sanity check
+        run: |
+          test -f apps/api/dist/server.js
+          test -f apps/web/dist/index.html
+          test -f apps/web/dist/theme-init.js
+          ls apps/web/dist/assets | grep -q '\.js$'
+          # Staff screens are lazy chunks: a class used only by the staff table
+          # must not be in the entry chunk guests download.
+          entry=$(grep -o 'assets/index-[^"]*\.js' apps/web/dist/index.html | head -1)
+          test -n "$entry"
+          ! grep -q 'min-w-\[32rem\]' "apps/web/dist/$entry"
+          du -sh apps/web/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+          retention-days: 7
+
+  docker:
+    name: Docker images + full-stack smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write a throw-away .env with random secrets
+        run: |
+          cp .env.example .env
+          secret() { openssl rand -hex 24; }
+          sed -i \
+            -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(secret)/" \
+            -e "s/^REDIS_PASSWORD=.*/REDIS_PASSWORD=$(secret)/" \
+            -e "s/^JWT_ACCESS_SECRET=.*/JWT_ACCESS_SECRET=$(secret)$(secret)/" \
+            .env
+      - name: Compose files are valid (plain and with Caddy)
+        run: |
+          docker compose config --quiet
+          SITE_DOMAIN=krokos.example ACME_EMAIL=ops@krokos.example \
+            docker compose -f docker-compose.yml -f docker-compose.caddy.yml config --quiet
+      - name: Build and start the stack
+        run: docker compose up -d --build
+      - name: Wait until Nginx → API → PostgreSQL answers
+        run: |
+          timeout 240 sh -c 'until curl -fsS http://localhost:8080/api/v1/health; do sleep 5; done'
+      - name: Smoke test
+        run: |
+          set -eux
+          health=$(curl -fsS http://localhost:8080/api/v1/health)
+          echo "$health" | grep -q '"status":"ok"'          # Redis connected, not degraded
+          curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
+          curl -fsS http://localhost:8080/menu | grep -q '<div id="root">'   # SPA fallback
+          curl -fsS 'http://localhost:8080/api/v1/menu?locale=el' | grep -q '"locale":"el"'
+          curl -fsSI http://localhost:8080/ | grep -qi "content-security-policy: default-src 'self'"
+          curl -fsSI http://localhost:8080/api/docs | grep -qi '200'
+          # A guest can never set a price.
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/v1/orders/quote \
+            -H 'Content-Type: application/json' \
+            -d '{"fulfillmentType":"PICKUP","items":[{"menuItemId":"00000000-0000-4000-8000-000000000001","quantity":1,"unitPriceMinor":1}]}')
+          test "$code" = 400
+          # Admin endpoints need a token.
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/v1/admin/orders)" = 401
+      - name: Container logs
+        if: failure()
+        run: docker compose logs --no-color --tail 200
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

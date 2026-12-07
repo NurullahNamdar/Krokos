@@ -1,0 +1,28 @@
+/*
+ * Self-hosted fonts (no third-party requests; the CSP allows only 'self').
+ * Each subset file carries a unicode-range, so browsers download Greek glyphs
+ * only for Greek text and Turkish ş/ğ/İ from latin-ext only when needed.
+ *
+ *   EB Garamond — display and headings (Claude Garamont revival, with Greek)
+ *   Manrope     — interface and body text
+ */
+
+@import '@fontsource/eb-garamond/latin-400.css';
+@import '@fontsource/eb-garamond/latin-ext-400.css';
+@import '@fontsource/eb-garamond/greek-400.css';
+@import '@fontsource/eb-garamond/latin-500.css';
+@import '@fontsource/eb-garamond/latin-ext-500.css';
+@import '@fontsource/eb-garamond/greek-500.css';
+@import '@fontsource/eb-garamond/latin-400-italic.css';
+@import '@fontsource/eb-garamond/latin-ext-400-italic.css';
+@import '@fontsource/eb-garamond/greek-400-italic.css';
+
+@import '@fontsource/manrope/latin-400.css';
+@import '@fontsource/manrope/latin-ext-400.css';
+@import '@fontsource/manrope/greek-400.css';
+@import '@fontsource/manrope/latin-500.css';
+@import '@fontsource/manrope/latin-ext-500.css';
+@import '@fontsource/manrope/greek-500.css';
+@import '@fontsource/manrope/latin-600.css';
+@import '@fontsource/manrope/latin-ext-600.css';
+@import '@fontsource/manrope/greek-600.css';
