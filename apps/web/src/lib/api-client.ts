@@ -1,6 +1,6 @@
+import type { ErrorCode } from '@krokos/shared';
 import {
   API_BASE_PATH,
-  ErrorCode,
   HttpHeader,
   apiErrorSchema,
   paginationMetaSchema,

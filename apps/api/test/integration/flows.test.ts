@@ -53,10 +53,8 @@ describe('menu', () => {
       .set('Accept-Language', 'el')
       .expect(200);
     expect(explicit.body.data.locale).toBe('en');
-    expect(explicit.body.data.categories[0].items.map((i: { name: string }) => i.name)).toEqual([
-      'Lamb Kleftiko',
-      'Santorini Fava',
-    ]);
+    const explicitItems = explicit.body.data.categories[0].items as { name: string }[];
+    expect(explicitItems.map((i) => i.name)).toEqual(['Lamb Kleftiko', 'Santorini Fava']);
 
     const invalid = await request(ctx.app).get('/api/v1/menu?locale=de').expect(400);
     expect(invalid.body.error.issues[0].path).toBe('locale');
@@ -152,7 +150,8 @@ describe('reservations', () => {
       .post('/api/v1/reservations')
       .send({ ...booking, partySize: 0, guest: { ...customer, email: 'not-an-email' } })
       .expect(400);
-    const paths = invalid.body.error.issues.map((issue: { path: string }) => issue.path);
+    const issues = invalid.body.error.issues as { path: string }[];
+    const paths = issues.map((issue) => issue.path);
     expect(paths).toEqual(expect.arrayContaining(['partySize', 'guest.email']));
 
     await request(ctx.app)

@@ -34,7 +34,7 @@ export function installColorScheme(initiallyDark: boolean): { setDark(dark: bool
   };
 }
 
-export function useFreshBrowserState(): void {
+export function installFreshBrowserState(): void {
   beforeEach(async () => {
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');

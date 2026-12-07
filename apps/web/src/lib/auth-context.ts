@@ -8,8 +8,9 @@ export type AuthState =
 
 export interface AuthContextValue {
   readonly state: AuthState;
-  login(input: LoginInput): Promise<SessionUser>;
-  logout(): Promise<void>;
+  /** Function properties (no `this`), safe to destructure from useAuth(). */
+  readonly login: (input: LoginInput) => Promise<SessionUser>;
+  readonly logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

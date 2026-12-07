@@ -9,7 +9,7 @@ import {
   type Reservation,
 } from '@krokos/shared';
 import { useMutation } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
@@ -45,7 +45,7 @@ function LookupForm({
     <form
       noValidate
       className="border-line bg-surface grid gap-4 rounded-2xl border p-5 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end sm:p-6"
-      onSubmit={(event: FormEvent) => {
+      onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         onSubmit(code, email);
       }}

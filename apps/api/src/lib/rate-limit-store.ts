@@ -36,7 +36,7 @@ function parseIncrementReply(reply: unknown): { hits: number; ttlMs: number } | 
   if (!Array.isArray(reply) || reply.length !== 2) {
     return null;
   }
-  const [hits, ttlMs]: unknown[] = reply;
+  const [hits, ttlMs] = reply as unknown[];
   if (typeof hits !== 'number' || typeof ttlMs !== 'number') {
     return null;
   }

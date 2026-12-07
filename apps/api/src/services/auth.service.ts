@@ -112,7 +112,7 @@ export class AuthService {
     }
 
     const user = await this.deps.users.findById(record.userId);
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       await this.deps.refreshTokens.revokeFamily(record.familyId, now);
       throw Errors.unauthenticated(SESSION_EXPIRED);
     }
@@ -150,7 +150,7 @@ export class AuthService {
 
   async getSessionUser(userId: string): Promise<SessionUser> {
     const user = await this.deps.users.findById(userId);
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       throw Errors.unauthenticated(SESSION_EXPIRED);
     }
     return toSessionUser(user);
@@ -163,7 +163,7 @@ export class AuthService {
     newPassword: string,
   ): Promise<void> {
     const user = await this.deps.users.findById(userId);
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       throw Errors.unauthenticated(SESSION_EXPIRED);
     }
     if (!(await this.deps.passwords.verify(user.passwordHash, currentPassword))) {

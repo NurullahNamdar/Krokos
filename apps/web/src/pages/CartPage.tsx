@@ -7,7 +7,7 @@ import {
   type OrderCreateInput,
 } from '@krokos/shared';
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -163,7 +163,7 @@ export function CartPage() {
     data.unavailableMenuItemIds.length === 0 &&
     data.minimumOrderShortfallMinor === 0;
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const common = {
       items: toOrderLines(lines),

@@ -1,4 +1,5 @@
-import { FulfillmentType, OrderStatus, ReservationStatus } from './enums.js';
+import type { FulfillmentType } from './enums.js';
+import { OrderStatus, ReservationStatus } from './enums.js';
 
 /**
  * Status changes are a finite-state machine. The API rejects any update that is

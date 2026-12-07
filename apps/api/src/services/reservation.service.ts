@@ -228,7 +228,7 @@ export class ReservationService {
 
   private async findOwned(code: string, email: string): Promise<ReservationRecord> {
     const reservation = await this.deps.reservations.findByCode(code);
-    if (!reservation || reservation.guestEmail !== email) {
+    if (reservation?.guestEmail !== email) {
       throw Errors.notFound('Reservation');
     }
     return reservation;

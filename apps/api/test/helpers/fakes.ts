@@ -265,7 +265,7 @@ export class InMemoryMenuRepository implements MenuRepository {
     return Promise.resolve(
       ids
         .map((id) => this.items.get(id))
-        .filter((item): item is MenuItemRecord => item !== undefined && item.archivedAt === null)
+        .filter((item): item is MenuItemRecord => item?.archivedAt === null)
         .map((item) => ({
           ...item,
           categoryIsActive: this.categories.get(item.categoryId)?.isActive ?? false,
@@ -312,13 +312,13 @@ export class InMemoryReservationRepository implements ReservationRepository {
   readonly takenCodes = new Set<string>();
   private lock: Promise<unknown> = Promise.resolve();
 
-  withDateLock<T>(date: string, work: (ctx: ReservationBookingContext) => Promise<T>): Promise<T> {
+  withDateLock<T>(_date: string, work: (ctx: ReservationBookingContext) => Promise<T>): Promise<T> {
     const context: ReservationBookingContext = {
       listActiveSeatings: (d) => this.listActiveSeatings(d),
       create: (data) => this.insert(data),
     };
-    // Serialise like a PostgreSQL advisory lock would (all dates share one lock here).
-    void date;
+    // Serialise like a PostgreSQL advisory lock would (all dates share one lock here,
+    // so the date is not needed to pick the lock).
     const run = this.lock.then(() => work(context));
     this.lock = run.catch(() => undefined);
     return run;
@@ -356,7 +356,7 @@ export class InMemoryReservationRepository implements ReservationRepository {
 
   update(id: string, expectedStatus: ReservationRecord['status'], patch: ReservationPatch) {
     const current = this.rows.get(id);
-    if (!current || current.status !== expectedStatus) {
+    if (current?.status !== expectedStatus) {
       return Promise.resolve(null);
     }
     const next: ReservationRecord = { ...current, ...patch, updatedAt: new Date() };
@@ -442,7 +442,7 @@ export class InMemoryOrderRepository implements OrderRepository {
 
   updateStatus(id: string, expectedStatus: OrderRecord['status'], patch: OrderStatusPatch) {
     const current = this.rows.get(id);
-    if (!current || current.status !== expectedStatus) {
+    if (current?.status !== expectedStatus) {
       return Promise.resolve(null);
     }
     const next: OrderRecord = { ...current, ...patch, updatedAt: new Date() };

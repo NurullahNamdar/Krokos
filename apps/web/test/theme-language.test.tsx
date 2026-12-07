@@ -8,9 +8,9 @@ import { LanguageSwitcher, ThemeToggle } from '../src/components/layout';
 import { el } from '../src/i18n/locales/el';
 import { en } from '../src/i18n/locales/en';
 import { tr } from '../src/i18n/locales/tr';
-import { installColorScheme, useFreshBrowserState } from './ui/setup';
+import { installColorScheme, installFreshBrowserState } from './ui/setup';
 
-useFreshBrowserState();
+installFreshBrowserState();
 
 const theme = () => document.documentElement.dataset['theme'];
 const themeButton = () => screen.getByRole('button', { name: new RegExp(`^${tr.nav.theme}:`) });

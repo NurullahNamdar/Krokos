@@ -61,7 +61,8 @@ const clampQuantity = (quantity: number): number =>
 
 const normaliseNote = (note: string | undefined): string | undefined => {
   const trimmed = note?.trim().slice(0, ORDER_RULES.lineNoteMaxLength);
-  return trimmed ? trimmed : undefined;
+  // An empty note is no note.
+  return trimmed === undefined || trimmed === '' ? undefined : trimmed;
 };
 
 function load(storage: KeyValueStorage | null): CartState {
@@ -94,18 +95,22 @@ function load(storage: KeyValueStorage | null): CartState {
   }
 }
 
+/**
+ * Function properties rather than methods: none of them use `this`, so they can
+ * be passed around detached (e.g. straight into useSyncExternalStore).
+ */
 export interface CartStore {
-  getSnapshot(): CartState;
-  subscribe(listener: () => void): () => void;
-  add(menuItemId: string, quantity?: number, note?: string): void;
-  setQuantity(key: string, quantity: number): void;
-  setNote(key: string, note: string): void;
-  remove(key: string): void;
-  removeItems(menuItemIds: readonly string[]): void;
-  setFulfillmentType(type: FulfillmentType): void;
-  clear(): void;
+  readonly getSnapshot: () => CartState;
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly add: (menuItemId: string, quantity?: number, note?: string) => void;
+  readonly setQuantity: (key: string, quantity: number) => void;
+  readonly setNote: (key: string, note: string) => void;
+  readonly remove: (key: string) => void;
+  readonly removeItems: (menuItemIds: readonly string[]) => void;
+  readonly setFulfillmentType: (type: FulfillmentType) => void;
+  readonly clear: () => void;
   /** Re-reads storage (another tab changed it). */
-  reload(): void;
+  readonly reload: () => void;
 }
 
 export function createCartStore(storage: KeyValueStorage | null): CartStore {

@@ -67,7 +67,16 @@ export function describeError(t: TFunction, error: unknown): string {
       return t('errors.forbidden');
     case ErrorCode.VALIDATION_FAILED:
       return t('errors.validation');
-    default:
+    // Listed explicitly (not left to `default`) so a new error code fails the
+    // lint until someone decides whether it needs its own sentence.
+    case ErrorCode.BAD_REQUEST:
+    case ErrorCode.IDEMPOTENCY_KEY_REUSED:
+    case ErrorCode.INTERNAL_ERROR:
+    case ErrorCode.PAYLOAD_TOO_LARGE:
+    case ErrorCode.RESERVATION_NOT_CANCELLABLE:
+    case ErrorCode.SERVICE_UNAVAILABLE:
+    case ErrorCode.UNSUPPORTED_MEDIA_TYPE:
+    case 'INVALID_RESPONSE':
       return t('errors.generic');
   }
 }

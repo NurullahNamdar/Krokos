@@ -10,7 +10,7 @@ function bodyParserError(error: unknown): AppError | null {
   if (typeof error !== 'object' || error === null || !('type' in error)) {
     return null;
   }
-  switch ((error as { type: unknown }).type) {
+  switch (error.type) {
     case 'entity.parse.failed':
       return Errors.badRequest('The request body is not valid JSON.');
     case 'entity.too.large':

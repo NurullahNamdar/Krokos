@@ -10,9 +10,9 @@ import { CartProvider } from '../src/lib/cart';
 import { createQueryClient } from '../src/lib/queries';
 import { CartPage } from '../src/pages/CartPage';
 import { tr } from '../src/i18n/locales/tr';
-import { useFreshBrowserState } from './ui/setup';
+import { installFreshBrowserState } from './ui/setup';
 
-useFreshBrowserState();
+installFreshBrowserState();
 
 const FAVA = '0b9c2f3e-6a4d-4c1b-9f2e-1a2b3c4d5e6f';
 const OCTOPUS = '6f5e4d3c-2b1a-4e9f-8b1c-4d6a3e2f9c0b';
@@ -81,7 +81,11 @@ function fakeApi(input: RequestInfo | URL, init?: RequestInit): Promise<Response
     });
   }
   if (url.pathname.endsWith('/orders/quote')) {
-    const body = JSON.parse(String(init?.body)) as QuoteBody;
+    const raw = init?.body;
+    if (typeof raw !== 'string') {
+      throw new Error('The API client should send the quote as a JSON string.');
+    }
+    const body = JSON.parse(raw) as QuoteBody;
     quoteRequests.push(body as unknown as Record<string, unknown>);
     const items = body.items.map((line) => {
       const unit = Math.round((PRICES[line.menuItemId] ?? 0) * 0.9);

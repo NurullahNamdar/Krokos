@@ -8,9 +8,9 @@ import { describe, expect, it } from 'vitest';
 import { MenuItemCard } from '../src/components/shared-parts';
 import { tr } from '../src/i18n/locales/tr';
 import { CartProvider } from '../src/lib/cart';
-import { useFreshBrowserState } from './ui/setup';
+import { installFreshBrowserState } from './ui/setup';
 
-useFreshBrowserState();
+installFreshBrowserState();
 
 const MOUSSAKA: MenuItem = {
   id: '0b9c2f3e-6a4d-4c1b-9f2e-1a2b3c4d5e6f',

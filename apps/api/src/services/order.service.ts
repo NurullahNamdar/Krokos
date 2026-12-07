@@ -209,7 +209,7 @@ export class OrderService {
 
   async lookup(input: OrderLookup): Promise<Order> {
     const order = await this.deps.orders.findByCode(input.code);
-    if (!order || order.customerEmail !== input.email) {
+    if (order?.customerEmail !== input.email) {
       throw Errors.notFound('Order');
     }
     return toPublicOrder(order);

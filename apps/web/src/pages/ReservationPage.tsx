@@ -13,7 +13,7 @@ import {
   type SeatingArea,
 } from '@krokos/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -99,7 +99,7 @@ export function ReservationPage() {
 
   const people = t('reservation.people', { count: partySize });
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!time) {
       return;

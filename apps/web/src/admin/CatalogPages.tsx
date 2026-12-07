@@ -13,7 +13,7 @@ import {
   type MenuItemCreateInput,
   type StaffCreateInput,
 } from '@krokos/shared';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -176,7 +176,7 @@ function ItemForm({
     item ? adminApi.updateItem(item.id, input) : adminApi.createItem(input),
   );
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const priceMinor = parseLiraToMinor(draft.price);
     const input: MenuItemCreateInput = {
@@ -401,7 +401,7 @@ function CategoryForm({
     category ? adminApi.updateCategory(category.id, input) : adminApi.createCategory(input),
   );
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const hasDescription = LOCALES.some((locale) => description[locale].trim() !== '');
     const input = {
@@ -656,7 +656,7 @@ export function AdminStaffPage() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const create = useAdminMutation((input: StaffCreateInput) => adminApi.createStaff(input));
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const parsed = staffCreateSchema.safeParse(draft);
     if (!parsed.success) {
