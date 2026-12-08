@@ -15,6 +15,8 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/.vite/**',
       'apps/api/prisma/migrations/**',
+      // Neon CLI config (`neon init`), not application code.
+      'neon.ts',
     ],
   },
 

@@ -41,7 +41,9 @@ export class HealthService {
 
   private async checkDatabase(): Promise<DependencyStatus> {
     try {
-      await withTimeout(this.deps.pingDatabase(), this.deps.databaseTimeoutMs ?? 2_000, 'db.ping');
+      // 5 s: a serverless Postgres (Neon free plan) suspends when idle and
+      // its first query after waking can take a few seconds.
+      await withTimeout(this.deps.pingDatabase(), this.deps.databaseTimeoutMs ?? 5_000, 'db.ping');
       return DependencyStatus.UP;
     } catch {
       return DependencyStatus.DOWN;
