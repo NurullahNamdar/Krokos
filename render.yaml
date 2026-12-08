@@ -31,9 +31,10 @@ services:
         sync: false
       - key: DIRECT_URL
         sync: false
-      # Leave empty for graceful degradation, or paste a rediss:// URL (e.g. Upstash).
-      - key: REDIS_URL
-        sync: false
+      # REDIS_URL is not declared here: the Blueprint form refuses an empty
+      # value for a `sync: false` key. Without it the API degrades gracefully;
+      # to use Redis later, add REDIS_URL (rediss://…, e.g. Upstash) in the
+      # service's Environment tab.
       # The site's public origin, e.g. https://krokos.vercel.app (several: comma-separated).
       - key: CORS_ORIGINS
         sync: false
