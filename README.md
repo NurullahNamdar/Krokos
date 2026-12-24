@@ -312,10 +312,7 @@ Tek örnekli ücretsiz kurulumda bu yeterlidir. İsterseniz ücretsiz bir Redis'
 **Render**
 
 1. <https://render.com> → *New → Blueprint* → depoyu seçin. `render.yaml` dosyası `krokos-api` servisini Frankfurt bölgesinde, ücretsiz plan ve Docker ile oluşturur. `JWT_ACCESS_SECRET` otomatik olarak rastgele üretilir.
-2. Panelin sorduğu değerleri girin:
-   - `DATABASE_URL`, `DIRECT_URL`: Adım 1'deki adresler
-   - `CORS_ORIGINS`: sitenin adresi, ör. `https://krokos.vercel.app`
-   - `REDIS_URL`: boş bırakın
+2. Panelin sorduğu `DATABASE_URL` ve `DIRECT_URL` değerlerini girin (Adım 1'deki adresler). `CORS_ORIGINS` gizli olmadığı için `render.yaml` içinde yazılıdır; sitenin adresi değişirse orada güncelleyin.
 3. İlk açılışta `RUN_MIGRATIONS_ON_START=true` olduğu için migration'lar kendiliğinden uygulanır. Bunu `https://krokos-api.onrender.com/api/v1/health` adresinden kontrol edin.
 
 > Render'ın ücretsiz servisi 15 dakika istek almazsa uykuya geçer. Sonraki ilk istek, servis uyanana kadar (yaklaşık bir dakika) bekler. Vercel harici adrese giden istekleri 120 saniyeye kadar beklediği için bu istek zaman aşımına uğramaz, yalnızca yavaş gelir. Kesintisiz hizmet için ücretli bir örneğe geçin.
@@ -345,9 +342,15 @@ ADMIN_SEED_EMAIL=you@example.com ADMIN_SEED_PASSWORD='<güçlü-parola>' \
 pnpm db:seed
 ```
 
-#### Adım 4 — Frontend (Vercel veya Cloudflare Pages)
+#### Adım 4 — Frontend (Render, Vercel veya Cloudflare Pages)
 
-**Vercel (önerilen)**
+**Render statik site (önerilen)**
+
+`render.yaml` siteyi de tanımlar: Blueprint, API'nin yanında `krokos-eylul` adlı ücretsiz statik siteyi kurar (`https://krokos-eylul.onrender.com`). Ek bir adım gerekmez. Statik site uyumaz; yalnızca API uyur.
+
+> Türkiye'de bazı internet sağlayıcıları `*.vercel.app` adreslerinin tamamını engelliyor; site o bağlantılarda hiç açılmaz. Vercel'i kullanacaksanız projeye kendi alan adınızı bağlayın.
+
+**Vercel (kendi alan adınızla)**
 
 1. `apps/web/vercel.json` dosyasındaki `https://krokos-api.onrender.com` adresini kendi API adresinizle değiştirin ve commit edin.
 2. <https://vercel.com> → *Add New → Project* → depoyu seçin → *Root Directory* olarak `apps/web` girin. Framework, kurulum ve derleme komutları `vercel.json`'dan okunur. pnpm workspace kökten kurulur.

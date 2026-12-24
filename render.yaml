@@ -1,7 +1,11 @@
 # =============================================================================
-# KROKOS API on Render (free plan) — Blueprint
+# KROKOS on Render (free plan) — Blueprint: the API and the site itself
 #
 #   Render Dashboard → New → Blueprint → this repository.
+#
+# Why the site is served from here too: some Turkish ISPs block every
+# *.vercel.app address, so https://krokos-eylul.vercel.app does not open for
+# many visitors. Static sites are free and never sleep; only the API does.
 #
 # The free plan has no pre-deploy step, so the container applies pending
 # migrations itself before starting (RUN_MIGRATIONS_ON_START). Redis is
@@ -35,10 +39,11 @@ services:
       # value for a `sync: false` key. Without it the API degrades gracefully;
       # to use Redis later, add REDIS_URL (rediss://…, e.g. Upstash) in the
       # service's Environment tab.
-      # The site's public origin, e.g. https://krokos.vercel.app (several: comma-separated).
+      # Every public address of the site (comma-separated). Not a secret, so it
+      # lives here: session refresh is refused for an Origin missing from it.
       - key: CORS_ORIGINS
-        sync: false
-      # Visitor → Vercel / Cloudflare → Render proxy → API.
+        value: https://krokos-eylul.onrender.com,https://krokos-eylul.vercel.app
+      # Visitor → static site (Render / Vercel / Cloudflare) → Render proxy → API.
       - key: TRUST_PROXY_HOPS
         value: '2'
       - key: COOKIE_SECURE
@@ -47,3 +52,54 @@ services:
         generateValue: true
       - key: API_DOCS_ENABLED
         value: 'true'
+
+  # The web app: static files on Render's CDN, https://krokos-eylul.onrender.com
+  - type: web
+    name: krokos-eylul
+    runtime: static
+    autoDeployTrigger: checksPass
+    # The pinned pnpm (package.json "packageManager"), whatever Render ships.
+    buildCommand: npx --yes pnpm@10.28.0 install --frozen-lockfile --prod=false && npx --yes pnpm@10.28.0 --filter @krokos/web run build
+    staticPublishPath: ./apps/web/dist
+    envVars:
+      - key: SKIP_INSTALL_DEPS # buildCommand installs; skip Render's own attempt
+        value: 'true'
+    # Order matters: the API proxy first, then the SPA fallback. The browser
+    # only ever sees one origin, so the CSP and the session cookie keep working.
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://krokos-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    # Same values as nginx/default.conf, vercel.json and public/_headers
+    # (kept in step by apps/web/test/deploy-headers.test.ts).
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Cross-Origin-Resource-Policy
+        value: same-origin
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=63072000; includeSubDomains
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
